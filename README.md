@@ -29,6 +29,7 @@ codex plugin add atat@atat
 Sources: atat and atat-memory are maintained in AtAt; atat-extension is maintained in atat-extensions. Generated with pnpm publish:skill.
 
 - Website: https://atatapp.com/
+- CLI & Agent Skills docs: https://atatapp.com/cli
 - Download AtAt for Mac: https://atatapp.com/download
 - Guide: [How to send a screenshot to Claude Code on Mac](https://atatapp.com/blog/send-screenshot-to-claude-code-mac)
 - Machine-readable docs: https://atatapp.com/llms.txt

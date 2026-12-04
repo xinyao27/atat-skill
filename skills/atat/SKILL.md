@@ -131,7 +131,9 @@ display they will be twice as large. Convert before comparing an image size with
 
 `enabled` is the "Let agents use @@" switch; `setupComplete` is AtAt's first-run setup. If
 either is false, ask the user what to turn on before trying `capture`, `context` or `record`.
-`inputMonitoring` is not needed by any `atat` command.
+`inputMonitoring` is not needed by any `atat` command. `atat status` does not report whether
+Clipboard History or Favorites search is turned on; run `atat context clipboard` or `atat context favorites`
+directly, which returns `unavailable` if that switch is off.
 
 ## `atat dictation status`
 
@@ -180,8 +182,9 @@ Area and scrolling captures have `mode`, `path`, `width`, `height`. Screen captu
 read the command's actual JSON before opening or reporting an image.
 
 `--app` matches a bundle id, a full name, the beginning of a name, or (last resort) a name that
-contains it, case-insensitively; window capture takes that app's frontmost normal window. Open
-`path` to see the image (with your own image tool) before deciding anything from it.
+contains it, case-insensitively; `capture window` and `capture scroll` both target that app's
+frontmost normal window. Open `path` to see the image (with your own image tool) before deciding
+anything from it.
 
 `capture scroll` scrolls the window itself and stitches the result, so **it moves the real
 pointer into the window**. Only run it when the user is not using that app, and only when a

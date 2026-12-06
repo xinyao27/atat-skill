@@ -3,6 +3,7 @@
   "displayName": "AtAt",
   "version": "2.6.0",
   "description": "AtAt skills for using the local macOS app, its Memory Repo, and developing AtAt extensions.",
+  "icon": "./assets/icon.png",
   "author": {
     "name": "xinyao27",
     "email": "hi@atatapp.com",

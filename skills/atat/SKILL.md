@@ -1,16 +1,16 @@
 ---
 name: atat
-description: Use the user's Mac through AtAt's atat command — screenshot the screen, a window, an area or a whole scrolling page; read clipboard history, the user's saved Favorites and the Finder selection; draw a picture, generate a video clip, compose music or synthesize speech with the providers set up in AtAt; film a demo video of an app or website by writing a beat plan, or record a launch-ready video of a feature while you operate the app yourself with computer use. Examples — "check how the settings page looks now", "look at the error in my browser", "use what I just copied", "find the quote I saved about pricing", "work on the files I selected", "draw an icon for this app", "generate an 8-second hero clip", "compose a lo-fi backing track", "narrate this voice-over", "film a 20-second demo of this feature".
+description: Use and control the user's Mac through AtAt's atat command — inspect and operate any Mac app (menus, AX controls, safe paste, Vision OCR fallback) via atat app see/do; run installed app bridges and automations via atat run; screenshot the screen, a window, an area or a whole scrolling page; read clipboard history, Favorites and Finder selection; generate images, video, music or speech with atat create; manage tasks and Memory; or film a demo video. Examples — "read the latest WeChat messages and draft a reply", "trigger File > Export in Notes", "run my invoice automation", "check how the settings page looks now", "use what I just copied", "draw an icon for this app", "film a 20-second demo of this feature".
 ---
 
 # AtAt (`atat`)
 
 `atat` is the command line of the AtAt app on this Mac.
 
-- `status`, `capture`, `context`, `record` and `dictation` are performed by the running AtAt over a local
-  socket, with the user's own permissions, save location, Quick Access shelf and paid-feature
+- `status`, `app`, `run`, `capture`, `context`, `record` and `tasks` (list/watch) are performed by the running AtAt over a local
+  socket, with the user's own permissions, safety gates, save location, Quick Access shelf and paid-feature
   gates. AtAt is started in the background when it is not running.
-- `image`, `video`, `music`, `speak`, `feedback` and `icloud` run inside this process and need no running app.
+- `create` (`image`, `video`, `music`, `speak`), `memory`, `tasks sessions|import` (and legacy aliases `image`, `video`, `music`, `speak`, `session`, `icloud`, `feedback`) run inside this process and need no running app.
 
 `atat help` lists commands; `atat <command> --help` prints that command's options. Prefer the
 built-in help over guessing a flag.
@@ -20,7 +20,7 @@ built-in help over guessing a flag.
 The Skill can be installed before the AtAt app. `command not found` only means the `atat` launcher is not on this agent's `PATH`; it does not prove the app is absent. First establish that commands execute on the user's Mac rather than in a remote machine, container, or cloud runtime. Then ask the user whether AtAt is installed.
 
 - If AtAt is not installed, explain why this task needs the app and ask permission before installing it with `brew install --cask xinyao27/tap/atat`; if Homebrew is unavailable, offer `https://atatapp.com/download`. Do not install Homebrew yourself.
-- If AtAt is installed but `atat` is unavailable, ask the user to open AtAt once and check that **Let agents use @@** is on in AtAt → Settings → Agent → **atat CLI** (it is on by default). While it is on, AtAt keeps the launcher at `~/.local/bin/atat`; it does not manage Skills. Then check whether `~/.local/bin` is on the local shell's `PATH`. If it is missing, explain that the user can add it to their shell configuration, or call `~/.local/bin/atat` by its full path.
+- If AtAt is installed but `atat` is unavailable, ask the user to open AtAt once and check that **Install the atat command** is on at the bottom of AtAt → Settings → Agent (it is on by default). While it is on, AtAt keeps the launcher at `~/.local/bin/atat`; it does not manage Skills. Then check whether `~/.local/bin` is on the local shell's `PATH`. If it is missing, explain that the user can add it to their shell configuration, or call `~/.local/bin/atat` by its full path.
 - After installation or connection, open AtAt if needed, let the user complete any macOS permission prompts, then verify with `atat status` before continuing.
 
 Do not repeat installation when the app is already present. Do not access or claim to operate the user's Mac from a remote execution environment.
@@ -29,40 +29,37 @@ Do not repeat installation when the app is already present. Do not access or cla
 
 | The user wants… | Run |
 | --- | --- |
-| to know whether AtAt is ready | `atat status` |
-| why dictation isn't working, or how many free words are left this week | `atat dictation status` |
+| to know whether AtAt is ready (or check dictation allowance) | `atat status` · `atat status --dictation` |
+| you to inspect any Mac app's controls, menus, text or OCR | `atat app see [--app <App>] [--menu] [--ocr] [--screenshot]` |
+| you to operate any Mac app (silent menu, AX click/set, safe paste, OCR fallback) | `atat app do --app <App> (--menu ... \| --press rN \| --set rN --value ... \| --paste ... \| --click-text ...)` |
+| to list or run an installed app bridge or automation | `atat run --list [--app <bundleId>]` · `atat run <ext.action> [--input ...]` |
 | you to look at an app, a page or an error | `atat capture window --app <App>` |
 | the whole screen, or one region of it | `atat capture screen` · `atat capture area --rect x,y,w,h` |
 | a long page or chat as one image | `atat capture scroll --app <App>` |
 | you to use something they copied | `atat context clipboard [--last <n>]` |
 | you to use something they saved in Favorites | `atat context favorites --search "<words>"`, then `--id <id>` |
 | you to work on files they selected in Finder | `atat context finder` |
-| a picture: an illustration, an icon, a mockup, or an edit from reference images | `atat image "<what to draw>" [--image <path>...] [--size landscape] [--out <path>]` — see "`atat image`" |
-| an AI video clip (from text or reference frames) | `atat video "<scene>" [--image <path>...] [--aspect 16:9] [--duration 8] [--out <path>]` — see "`atat video`" |
-| an original song or instrumental backing track | `atat music "<style and mood>" [--lyrics "…"] [--instrumental] [--clip] [--out <path>]` — see "`atat music`" |
-| spoken voice-over or two-speaker dialogue | `atat speak "<text>" [--voice <name>] [--instructions "<style>"] [--out <path>]` — see "`atat speak`" |
+| a picture, video clip, song or spoken voice-over | `atat create <image\|video\|music\|speak> "<prompt>" [...]` (aliases `atat image/video/music/speak` also work) |
 | a single-window demo video of an app or website | `atat record prepare` → write a plan → `atat record compose plan.json` |
 | a video of a feature while you operate the app yourself (computer use) | `atat record start --app <App>` → operate → `atat record stop --id <id> --polish` — see "Film a feature you drive" |
 | a polished screenshot of a feature, AtAt panels included | `atat capture window --app <App> --include-atat` |
+| to see live tasks or import Codex/Claude/Antigravity sessions | `atat tasks [list\|watch\|sessions\|import]` |
 | to read or update AtAt Memory | `atat memory …` — see the `atat-memory` skill |
-| their clipboard on their other Macs now, or to know where Clipboard sync stands | `atat icloud sync` · `atat icloud status` |
-| to send feedback or a bug report to the AtAt team | `atat feedback send --message "…"` |
 | to install or update this skill | see "Skill installation" below |
 
 What each command needs, so you can check only what your task needs:
 
 | Task | Requires |
 | --- | --- |
-| `capture`, `context`, `record`, `dictation` | `enabled` and `setupComplete` true |
+| `app`, `run`, `capture`, `context`, `record`, `tasks` | `enabled` and `setupComplete` true |
+| `app see` / `app do` (menus, AX, paste, key) | Accessibility (`--ocr`, `--screenshot`, `--click-text` also need Screen Recording) |
 | `capture screen` / `window` / `area` | Screen Recording |
 | `capture scroll`, `record prepare`, `record compose`, `record start --app` | Screen Recording + Accessibility |
 | `context clipboard` | Clipboard History turned on in AtAt |
 | `context favorites` | "Let @@ search your Favorites" turned on in AtAt Settings → Clipboard (on by default) |
 | `context finder` | AtAt's Automation permission for Finder |
-| `icloud sync` | **Sync with iCloud** turned on in AtAt Settings → General; it never touches the app |
-| `icloud status` | nothing — it reads this Mac only |
-| `image`, `video`, `music`, `speak` | a plan after the AtAt One preview, and a matching provider set up in Settings → Agent → Providers |
-| `feedback`, `help`, `version` | nothing — they never touch the app |
+| `create image/video/music/speak` | a plan after the AtAt One preview, and a matching provider set up in Settings → Agent → Providers |
+| `tasks sessions|import`, `help`, `version` | nothing — they run in-process without needing AtAt running |
 
 `atat status` answers even when AtAt is closed or the switch is off, so it is how you find out
 what is missing. Run it when a command fails for a reason you did not expect, not as a
@@ -98,7 +95,7 @@ Do not use AtAt's hidden diagnostic commands; this skill covers only the public 
 
 ## Reading output
 
-`status`, `capture`, `context`, `record`, `dictation`, `image`, `video`, `music` and `speak` print one JSON object on stdout and exit 0. On
+`status`, `app`, `run`, `capture`, `context`, `record`, `create`, `tasks` (and legacy aliases) print one JSON object on stdout and exit 0. On
 failure they print `{"error":{"code","message","detail"?}}` on stderr and exit nonzero:
 
 | Exit | Codes | Meaning |
@@ -129,13 +126,62 @@ display they will be twice as large. Convert before comparing an image size with
  "permissions": {"screenRecording": true, "accessibility": true, "inputMonitoring": false}}
 ```
 
-`enabled` is the "Let agents use @@" switch; `setupComplete` is AtAt's first-run setup. If
-either is false, ask the user what to turn on before trying `capture`, `context` or `record`.
+`enabled` stays `true` for older scripts; `setupComplete` is AtAt's first-run setup. If
+`setupComplete` is false, ask the user to finish onboarding before trying `app`, `run`, `capture`, `context` or `record`.
 `inputMonitoring` is not needed by any `atat` command. `atat status` does not report whether
 Clipboard History or Favorites search is turned on; run `atat context clipboard` or `atat context favorites`
 directly, which returns `unavailable` if that switch is off.
 
-## `atat dictation status`
+## `atat app` (`see` and `do`)
+
+Universal eyes and hands for any app on this Mac, using a fastest-first execution ladder:
+
+```sh
+# 1. Inspect an app's controls, text, menu bar, or Vision OCR
+atat app see --app "WeChat" --menu --ocr
+atat app see --app "TextEdit" --screenshot
+
+# 2. Act — fastest silent path first, visual fallback last
+atat app do --app "TextEdit" --menu cmd+n                         # Tier 1: silent menu bar (locale-independent shortcut, 0 mouse move)
+atat app do --app "TextEdit" --set r8 --value "Draft note"        # Tier 1: silent background AX write (0 focus steal)
+atat app do --app "WeChat" --paste "Sounds good, see you at 3!"   # Tier 2: focus-arbitrated paste + lossless clipboard restore
+atat app do --app "WeChat" --click-text "Search"                  # Tier 3: Vision OCR anchor click (CUA fallback)
+```
+
+Safety rules enforced by the AtAt host (cannot be bypassed by flags):
+- **Confirm gate (`commit_gate`)**: Sending, deleting, quitting, paying, or pressing `Return` pops AtAt's native Liquid Glass confirmation bar so the user approves or cancels (`Esc`). Pass `--no-prompt` to fail immediately with `needs_approval` instead of waiting.
+- **Forbidden surfaces**: Password fields (`AXSecureTextField` / Secure Input), Keychain Access, and `SecurityAgent` are always refused (`secure_field_denied` / `forbidden_surface`).
+- **Focus protection**: Pass `--background` when running unattended so foreground input defers (`user_active_deferred`) if the user typed or moved the pointer within the last 3 seconds.
+
+## `atat run`
+
+Discover, install, and invoke installed app bridges and automations (`.atatextension` actions):
+
+```sh
+atat run --list [--app com.tencent.xinWeChat]
+atat run --install https://github.com/xinyao27/atat-extensions/releases/download/extensions/wechat-bridge-1.0.0.atatextension
+atat run --install ./my-bridge.atatextension
+atat run --install github:owner/repo[/subdir]          # repo containing built extension.json (+ main.js for JS actions)
+atat run wechat-bridge.readChat --app com.tencent.xinWeChat
+atat run invoice-archiver.archive --file ~/Downloads/receipt.pdf
+```
+
+Prefer `atat run` whenever a dedicated app bridge is installed (faster and more reliable than raw UI driving); fall back to `atat app see` / `atat app do` for any unadapted app.
+
+## `atat tasks`
+
+Inspect live AtAt tasks or import external coding agent sessions into AtAt Tasks:
+
+```sh
+atat tasks [--active-only] [--local-only] [--no-launch]       # one redacted JSON snapshot
+atat tasks watch [--active-only] [--local-only]               # NDJSON stream of status changes
+atat tasks sessions [--provider codex|claude|antigravity] [--pending] [--text]
+atat tasks import [--all | --latest [n] | --id <id>] [--dry-run]
+```
+
+`tasks list` / `tasks watch` talk to the running AtAt app (`--no-launch` returns `not_running` instead of starting AtAt). `tasks sessions` and `tasks import` run in-process against local session files without needing AtAt open.
+
+## `atat status --dictation` (alias `atat dictation status`)
 
 ```json
 {"key": "fn", "shortcut": null, "fnAlsoUsedByMacOS": false, "askShortcut": null,
@@ -190,81 +236,11 @@ anything from it.
 pointer into the window**. Only run it when the user is not using that app, and only when a
 single screen cannot hold the content.
 
-## `atat image`
+## `atat create image` (alias `atat image`)
 
-```sh
-atat image "a paper boat on a calm lake at sunrise"
-atat image "flat app icon, a blue @@ on white" --size square --out assets/icon.png
-atat image "restyle this sketch in warm studio lighting" --image draft.png --size landscape
-```
+Generate or edit images, videos, music, and speech via `atat create image`, `atat create video`, `atat create music`, and `atat create speak` (with aliases `atat image|video|music|speak`).
 
-It draws with whoever draws in AtAt, so you never pick a service: the agent or image service the
-user picked on the Draw chip in AtAt Settings → Agent → Providers (Codex, Grok, Antigravity,
-Google, OpenAI, OpenRouter, Grok API, fal, Recraft, BytePlus), else their OpenAI, Google or
-OpenRouter key. Pass up to 6 local reference images with repeatable `--image <path>`. `--size`
-takes `auto` (default), `square`, `landscape` or `portrait`. A picture takes up to a few minutes;
-run it once per picture you need.
-
-```json
-{"drawer": "Codex", "path": "/var/folders/…/T/GeneratedImages/3f2a….png"}
-```
-
-Without `--out` the file stays in a temporary folder for a day; `--out` copies it to that file,
-or into that folder when it is one, and never replaces an existing file. `needs_setup` means
-nothing is set up to draw: tell the user its `message`, which names where to turn it on.
-`needs_plan` means the user's plan doesn't cover it. Write the prompt in full: subject, style,
-composition, colours, and any text the picture must show.
-
-## `atat video`
-
-```sh
-atat video "raindrops rippling across neon Tokyo asphalt at dusk, slow dolly in"
-atat video "camera orbits this ceramic mug on a wooden desk" --image mug.png --aspect 16:9 --duration 8 --out hero.mp4
-```
-
-Generates an MP4 video clip with the provider picked on the Video chip in AtAt Settings → Agent →
-Providers (Google, Grok API, BytePlus, fal, Runway), else any configured Video provider key on
-this Mac. Pass up to 6 reference images with `--image <path>` (start frame or multi-image input).
-`--aspect` takes `16:9` (default), `9:16` or `1:1`; `--duration` takes `1`–`30` seconds (default
-`8`, mapped to the closest duration the provider supports); `--no-audio` mutes generated sound
-where supported. Video generation commonly takes 30–180 seconds; run it once per clip.
-
-```json
-{"path": "/var/folders/…/T/GeneratedMedia/8c1e….mp4", "provider": "Google Omni Video"}
-```
-
-## `atat music`
-
-```sh
-atat music "warm lo-fi jazz piano with upright bass and vinyl crackle, 88 bpm" --instrumental
-atat music "upbeat synth-pop chorus" --lyrics "City lights wake up tonight…" --clip --out chorus.mp3
-```
-
-Composes a song or instrumental track with the provider picked on the Music chip in AtAt Settings →
-Agent → Providers (Google, ElevenLabs, fal), else any configured Music provider key on this Mac.
-Optional flags: `--lyrics <text>` or `--lyrics-file <path>`, `--instrumental`, `--clip` (short ~30 s
-preview on Google Lyria), repeatable `--image <path>` (visual inspiration on Google Lyria), and
-`--out <path>`.
-
-```json
-{"lyrics": "…", "path": "/var/folders/…/T/GeneratedMedia/4a9b….mp3", "provider": "Google Lyria"}
-```
-
-## `atat speak`
-
-```sh
-atat speak "Welcome back to AtAt." --instructions "warm, unhurried documentary narrator" --out intro.wav
-atat speak "Host: Ready to ship?\nGuest: Let's roll." --speakers "Host=Kore,Guest=Puck"
-```
-
-Synthesizes spoken narration or two-speaker dialogue with the provider picked on the Speak chip in
-AtAt Settings → Agent → Providers (Google, ElevenLabs, Fish Audio), else any configured Speak
-provider key on this Mac. Optional flags: `--voice <name|id>`, `--instructions <style>`,
-`--speakers "<Speaker=Voice,...>"` (multi-speaker dialogue on Google Gemini TTS), and `--out <path>`.
-
-```json
-{"path": "/var/folders/…/T/GeneratedMedia/9d2c….wav", "provider": "Google Gemini TTS"}
-```
+Read `references/create.md` in this skill directory for the full specification and examples before running this flow.
 
 ## `atat context`
 
@@ -315,7 +291,7 @@ codex plugin marketplace add xinyao27/atat-skill && codex plugin add atat@atat  
 ```
 
 AtAt does not copy or overwrite agent Skill directories. The `atat` command itself comes from
-AtAt Settings → Agent → atat CLI → **Let agents use @@**.
+**Install the atat command** at the bottom of AtAt Settings → Agent.
 
 The plugin version follows the AtAt release. If `atat help` lists a command this skill does not
 describe, the installed skill is older than the app: update it the way it was installed
@@ -327,7 +303,7 @@ update from the app bundle.
 | code | What to do |
 | --- | --- |
 | `command not found` | Treat this as a missing launcher, not proof the app is absent. Follow "If the `atat` command is unavailable" to confirm the execution environment and whether AtAt is installed. |
-| `disabled` | Stop. Ask the user to turn on "Let agents use @@" in AtAt Settings → Agent → atat CLI. |
+| `disabled` | The feature or extension system is disabled in this build (for example Setapp builds do not include extensions). Report the `message` and stop. |
 | `needs_setup` | Stop. Name the missing permission or provider in the message; the user grants it in System Settings or adds the provider in AtAt Settings → Agent → Providers. |
 | `not_found` | The app, window or Finder window is not open, or has no capturable window. Open it, pick another target, or ask. |
 | `invalid_arguments` | Fix the command or plan. For filming, a stale `snapshotId` means: `prepare` again. |

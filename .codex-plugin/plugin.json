@@ -39,6 +39,7 @@
       "Search my AtAt Memory repo for recent notes"
     ],
     "brandColor": "#111111",
-    "logo": "./assets/icon.png"
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
   }
 }

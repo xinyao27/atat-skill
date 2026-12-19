@@ -8,8 +8,8 @@ This repository packages AtAt's CLI, Memory, and extension-authoring skills as a
 
 | Command | Capability | Guide |
 | --- | --- | --- |
-| `atat capture window / area / scroll` | Grab any Mac window, screen region, or stitched scrolling page as PNG | [Send screenshots to Claude Code on Mac](https://atatapp.com/blog/send-screenshot-to-claude-code-mac) · [Scrolling capture](https://atatapp.com/scrolling-screenshot-mac) |
-| `atat context clipboard / favorites / finder` | Read recent clipboard copies, saved Favorites, or selected Finder files | [Mac clipboard history](https://atatapp.com/blog/how-to-see-clipboard-history-mac) |
+| `atat capture window / area / scroll` | Grab any Mac window, screen region, or stitched scrolling page as PNG | [Send screenshots to Claude Code](https://atatapp.com/blog/send-screenshot-to-claude-code-mac) · [Codex CLI](https://atatapp.com/blog/send-screenshot-to-codex-cli-mac) · [Scrolling capture](https://atatapp.com/scrolling-screenshot-mac) |
+| `atat context clipboard / favorites / finder` | Read recent clipboard copies, saved Favorites, or selected Finder files | [Mac clipboard history](https://atatapp.com/blog/how-to-see-clipboard-history-mac) · [Paste app alternatives](https://atatapp.com/blog/paste-app-alternative-mac) |
 | `atat app see / do` | Inspect any Mac app (Accessibility tree, menus, Vision OCR) and act with confirmation gates | [Full `atat` CLI docs](https://atatapp.com/cli) |
 | `atat memory …` | Share a local Git-backed `MEMORY.md` repo across Claude Code, Codex, and AtAt | [Full `atat` CLI docs](https://atatapp.com/cli) |
 | `atat record start / prepare / compose` | Film desktop sessions or scripted window demos with auto-trimmed idle time | [Mac screenshot & capture tools](https://atatapp.com/mac-screenshot-tool) |
@@ -56,5 +56,7 @@ Sources: atat and atat-memory are maintained in AtAt; atat-extension is maintain
 - CLI & Agent Skills reference: https://atatapp.com/cli
 - Download AtAt for Mac: https://atatapp.com/download
 - Guide: [How to paste & send screenshots to Claude Code on Mac](https://atatapp.com/blog/send-screenshot-to-claude-code-mac)
+- Guide: [How to paste & send screenshots to Codex CLI on Mac](https://atatapp.com/blog/send-screenshot-to-codex-cli-mac)
+- Guide: [Best Paste app alternatives for Mac](https://atatapp.com/blog/paste-app-alternative-mac)
 - Guide: [AI autocomplete for Mac (TabTab)](https://atatapp.com/blog/tabtab-ai-autocomplete-mac)
 - Machine-readable docs: https://atatapp.com/llms.txt
